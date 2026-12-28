@@ -80,15 +80,16 @@ group_categorize as (
     from candidates
 ),
 
--- add ai lables, with filtering to ensure any unexpected label values are converted to 'mix'
+-- Keep eligible candidates and default missing or unexpected labels to 'mix'.
 add_ai_labels as (
     select
         g.*,
         coalesce(ai.ai_response_label, 'mix') as ai_response_label
     from group_categorize as g
     left join ai_response_label as ai
-        on g.survey_respondent_id = ai.survey_respondent_id
-    where ai.ai_response_label in ('pos', 'neg', 'mix')
+        on
+            g.survey_respondent_id = ai.survey_respondent_id
+            and ai.ai_response_label in ('pos', 'neg', 'mix')
 ),
 
 add_invitee_status as (
